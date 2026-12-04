@@ -1,4 +1,3 @@
-// flat_de_derive/src/lib.rs
 use proc_macro::TokenStream;
 use proc_macro2::TokenStream as TokenStream2;
 use quote::{format_ident, quote};
@@ -36,7 +35,6 @@ struct Field {
     names: Vec<String>,
 }
 
-/// `= "x"` or `(serialize = "..", deserialize = "..")`, returning the deserialize name.
 fn read_de_name(meta: ParseNestedMeta) -> syn::Result<Option<String>> {
     if meta.input.peek(Token![=]) {
         Ok(Some(meta.value()?.parse::<LitStr>()?.value()))
@@ -195,13 +193,13 @@ fn expand(input: DeriveInput) -> syn::Result<TokenStream2> {
 
     for Field { ident, ty, attrs: a, names } in &fields {
         if a.flatten {
-            builder_fields.push(quote!(#ident: <#ty as ::flat_de::FlatDeserialize>::Builder));
+            builder_fields.push(quote!(#ident: <#ty as ::fast_serde_flatten::FlatDeserialize>::Builder));
             flat_tries.push(quote! {
-                if ::flat_de::FlatBuilder::try_key(&mut self.#ident, key, &mut *map)? {
+                if ::fast_serde_flatten::FlatBuilder::try_key(&mut self.#ident, key, &mut *map)? {
                     return ::core::result::Result::Ok(true);
                 }
             });
-            inits.push(quote!(#ident: ::flat_de::FlatBuilder::finish::<__E>(self.#ident)?));
+            inits.push(quote!(#ident: ::fast_serde_flatten::FlatBuilder::finish::<__E>(self.#ident)?));
             continue;
         }
 
@@ -226,8 +224,8 @@ fn expand(input: DeriveInput) -> syn::Result<TokenStream2> {
             None => quote!(map.next_value::<#ty>()?),
             Some(path) => quote!({
                 struct __W(#ty);
-                impl<'de> ::flat_de::serde::Deserialize<'de> for __W {
-                    fn deserialize<__D: ::flat_de::serde::Deserializer<'de>>(
+                impl<'de> ::fast_serde_flatten::serde::Deserialize<'de> for __W {
+                    fn deserialize<__D: ::fast_serde_flatten::serde::Deserializer<'de>>(
                         d: __D,
                     ) -> ::core::result::Result<Self, __D::Error> {
                         #path(d).map(__W)
@@ -240,7 +238,7 @@ fn expand(input: DeriveInput) -> syn::Result<TokenStream2> {
             #(#names)|* => {
                 if self.#ident.is_some() {
                     return ::core::result::Result::Err(
-                        <A::Error as ::flat_de::serde::de::Error>::duplicate_field(#primary)
+                        <A::Error as ::fast_serde_flatten::serde::de::Error>::duplicate_field(#primary)
                     );
                 }
                 self.#ident = ::core::option::Option::Some(#read);
@@ -249,7 +247,7 @@ fn expand(input: DeriveInput) -> syn::Result<TokenStream2> {
         });
 
         let missing = missing_default
-            .unwrap_or_else(|| quote!(::flat_de::missing_field::<#ty, __E>(#primary)?));
+            .unwrap_or_else(|| quote!(::fast_serde_flatten::missing_field::<#ty, __E>(#primary)?));
         inits.push(quote!(#ident: match self.#ident {
             ::core::option::Option::Some(v) => v,
             ::core::option::Option::None => #missing,
@@ -276,10 +274,10 @@ fn expand(input: DeriveInput) -> syn::Result<TokenStream2> {
             #(#builder_fields,)*
         }
 
-        impl ::flat_de::FlatBuilder for #builder {
+        impl ::fast_serde_flatten::FlatBuilder for #builder {
             type Output = #name;
 
-            fn try_key<'de, A: ::flat_de::serde::de::MapAccess<'de>>(
+            fn try_key<'de, A: ::fast_serde_flatten::serde::de::MapAccess<'de>>(
                 &mut self,
                 key: &str,
                 map: &mut A,
@@ -293,7 +291,7 @@ fn expand(input: DeriveInput) -> syn::Result<TokenStream2> {
             }
 
             #[allow(unused_variables)]
-            fn finish<__E: ::flat_de::serde::de::Error>(
+            fn finish<__E: ::fast_serde_flatten::serde::de::Error>(
                 self,
             ) -> ::core::result::Result<#name, __E> {
                 #default_decl
@@ -301,15 +299,15 @@ fn expand(input: DeriveInput) -> syn::Result<TokenStream2> {
             }
         }
 
-        impl ::flat_de::FlatDeserialize for #name {
+        impl ::fast_serde_flatten::FlatDeserialize for #name {
             type Builder = #builder;
         }
 
-        impl<'de> ::flat_de::serde::Deserialize<'de> for #name {
-            fn deserialize<__D: ::flat_de::serde::Deserializer<'de>>(
+        impl<'de> ::fast_serde_flatten::serde::Deserialize<'de> for #name {
+            fn deserialize<__D: ::fast_serde_flatten::serde::Deserializer<'de>>(
                 d: __D,
             ) -> ::core::result::Result<Self, __D::Error> {
-                ::flat_de::deserialize_struct(d, #name_str, #deny)
+                ::fast_serde_flatten::deserialize_struct(d, #name_str, #deny)
             }
         }
     })

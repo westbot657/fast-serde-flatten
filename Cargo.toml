@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "fast_serde_flatten",
+    "fast_serde_flatten_derive"
+]
+resolver = "3"

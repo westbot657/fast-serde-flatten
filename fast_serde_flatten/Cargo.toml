@@ -1,0 +1,14 @@
+[package]
+name = "fast-serde-flatten"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = ["serde_json"]
+serde_json = ["dep:serde_json"]
+
+[dependencies]
+serde = "1"
+serde_json = { version = "1", optional = true }
+fast-serde-flatten-derive = { path = "../fast_serde_flatten_derive" }
+

@@ -6,7 +6,7 @@ version = 4
 name = "fast-serde-flatten"
 version = "0.1.0"
 dependencies = [
- "fast-serde-flatten-derive",
+ "fast-serde-flatten-derive 0.1.0 (registry+https://github.com/rust-lang/crates.io-index)",
  "serde",
  "serde_json",
 ]
@@ -14,6 +14,17 @@ dependencies = [
 [[package]]
 name = "fast-serde-flatten-derive"
 version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn",
+]
+
+[[package]]
+name = "fast-serde-flatten-derive"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "543b79b017bfcf33ca1e7616b7b4212c28fe52f21e77a410cc5127b11676378a"
 dependencies = [
  "proc-macro2",
  "quote",

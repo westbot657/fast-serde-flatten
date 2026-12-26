@@ -3,6 +3,7 @@ name = "fast-serde-flatten-derive"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
+repository = "https://github.com/westbot657/fast-serde-flatten"
 
 [lib]
 proc-macro = true

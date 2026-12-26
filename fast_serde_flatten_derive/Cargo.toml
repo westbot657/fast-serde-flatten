@@ -1,5 +1,6 @@
 [package]
 name = "fast-serde-flatten-derive"
+description = "derive macro for fast-serde-flatten"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
